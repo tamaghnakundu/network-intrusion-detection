@@ -137,7 +137,7 @@ The project integrates **SHAP (SHapley Additive exPlanations)** to quantify feat
 
 ### SHAP Feature Attribution: Known vs. Unseen Attacks
 
-![NSL-KDD SHAP Known vs Unseen Attribution](results\nsl_kdd\figures\nsl_kdd_shap_known_vs_unseen.png)
+![NSL-KDD SHAP Known vs Unseen Attribution](https://github.com/tamaghnakundu/network-intrusion-detection/blob/main/results/nsl_kdd/figures/nsl_kdd_shap_beeswarm.png)
 
 ![NSL-KDD SHAP Known vs Unseen Attribution](results\unsw_nb15\figures\unsw_nb15_shap_known_vs_unseen.png)
 
