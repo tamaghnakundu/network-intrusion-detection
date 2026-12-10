@@ -1,0 +1,11 @@
+attack_cat,Train_Samples,Test_Samples,Present_In_Training
+normal,56000,37000,True
+generic,40000,18871,True
+exploits,33393,11132,True
+fuzzers,18184,6062,True
+dos,12264,4089,True
+reconnaissance,10491,3496,True
+analysis,2000,677,True
+backdoor,0,583,False
+shellcode,0,378,False
+worms,0,44,False

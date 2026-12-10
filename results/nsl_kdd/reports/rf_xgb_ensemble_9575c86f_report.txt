@@ -1,0 +1,37 @@
+Model: RF_XGB Ensemble
+
+Evaluation Metrics
+----------------------------------------
+accuracy: 0.791474
+balanced_accuracy: 0.813507
+precision: 0.969298
+recall: 0.654407
+f1: 0.781318
+specificity: 0.972608
+false_positive_rate: 0.027392
+false_negative_rate: 0.345593
+mcc: 0.638293
+roc_auc: 0.966451
+average_precision: 0.970301
+brier_score: 0.191994
+log_loss: 1.057584
+ece: 0.204801
+mce: 0.749111
+tn: 9445
+fp: 266
+fn: 4435
+tp: 8398
+
+Confusion Matrix
+[[9445  266]
+ [4435 8398]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal       0.68      0.97      0.80      9711
+      Attack       0.97      0.65      0.78     12833
+
+    accuracy                           0.79     22544
+   macro avg       0.82      0.81      0.79     22544
+weighted avg       0.84      0.79      0.79     22544

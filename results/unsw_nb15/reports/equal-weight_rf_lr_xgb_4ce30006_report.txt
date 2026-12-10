@@ -1,0 +1,37 @@
+Model: Equal-Weight RF_LR_XGB
+
+Evaluation Metrics
+----------------------------------------
+accuracy: 0.876804
+balanced_accuracy: 0.864887
+precision: 0.826423
+recall: 0.982639
+f1: 0.897786
+specificity: 0.747135
+false_positive_rate: 0.252865
+false_negative_rate: 0.017361
+mcc: 0.763480
+roc_auc: 0.978906
+average_precision: 0.984024
+brier_score: 0.086534
+log_loss: 0.256143
+ece: 0.090870
+mce: 0.378566
+tn: 27644
+fp: 9356
+fn: 787
+tp: 44545
+
+Confusion Matrix
+[[27644  9356]
+ [  787 44545]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal       0.97      0.75      0.84     37000
+      Attack       0.83      0.98      0.90     45332
+
+    accuracy                           0.88     82332
+   macro avg       0.90      0.86      0.87     82332
+weighted avg       0.89      0.88      0.87     82332

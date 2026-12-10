@@ -1,0 +1,5 @@
+model_a,model_b,n_a_wrong_b_right,n_a_right_b_wrong,discordant_pairs,method,statistic_type,statistic,p_value,p_value_formatted,significant_at_alpha,p_value_holm,p_value_holm_formatted,significant_holm
+RF_LR_XGB Ensemble,Random Forest,125,222,347,chi2_continuity_corrected,chi2_continuity_corrected,26.55907780979827,2.556008546408847e-07,< 0.001,True,5.112017092817694e-07,< 0.001,True
+RF_LR_XGB Ensemble,Logistic Regression,274,1346,1620,chi2_continuity_corrected,chi2_continuity_corrected,708.05,5.311203305270887e-156,< 0.001,True,2.1244813221083547e-155,< 0.001,True
+RF_LR_XGB Ensemble,XGBoost,101,337,438,chi2_continuity_corrected,chi2_continuity_corrected,126.08447488584476,2.9466917008605065e-29,< 0.001,True,8.840075102581519e-29,< 0.001,True
+RF_LR_XGB Ensemble,Equal-Weight RF_LR_XGB,39,32,71,chi2_continuity_corrected,chi2_continuity_corrected,0.5070422535211268,0.4764220527010231,0.4764,False,0.4764220527010231,0.4764,False

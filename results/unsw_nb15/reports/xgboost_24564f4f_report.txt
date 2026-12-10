@@ -1,0 +1,37 @@
+Model: XGBoost
+
+Evaluation Metrics
+----------------------------------------
+accuracy: 0.879913
+balanced_accuracy: 0.868230
+precision: 0.829788
+recall: 0.983676
+f1: 0.900203
+specificity: 0.752784
+false_positive_rate: 0.247216
+false_negative_rate: 0.016324
+mcc: 0.769445
+roc_auc: 0.984403
+average_precision: 0.988513
+brier_score: 0.080687
+log_loss: 0.270286
+ece: 0.086057
+mce: 0.527906
+tn: 27853
+fp: 9147
+fn: 740
+tp: 44592
+
+Confusion Matrix
+[[27853  9147]
+ [  740 44592]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal       0.97      0.75      0.85     37000
+      Attack       0.83      0.98      0.90     45332
+
+    accuracy                           0.88     82332
+   macro avg       0.90      0.87      0.87     82332
+weighted avg       0.89      0.88      0.88     82332

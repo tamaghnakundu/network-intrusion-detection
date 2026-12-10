@@ -1,0 +1,37 @@
+Model: Random Forest
+
+Evaluation Metrics
+----------------------------------------
+accuracy: 0.887796
+balanced_accuracy: 0.877686
+precision: 0.843504
+recall: 0.977588
+f1: 0.905609
+specificity: 0.777784
+false_positive_rate: 0.222216
+false_negative_rate: 0.022412
+mcc: 0.781921
+roc_auc: 0.981997
+average_precision: 0.986317
+brier_score: 0.089492
+log_loss: 0.283712
+ece: 0.093519
+mce: 0.481623
+tn: 28778
+fp: 8222
+fn: 1016
+tp: 44316
+
+Confusion Matrix
+[[28778  8222]
+ [ 1016 44316]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal       0.97      0.78      0.86     37000
+      Attack       0.84      0.98      0.91     45332
+
+    accuracy                           0.89     82332
+   macro avg       0.90      0.88      0.88     82332
+weighted avg       0.90      0.89      0.89     82332

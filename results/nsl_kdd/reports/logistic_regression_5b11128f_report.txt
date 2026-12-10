@@ -1,0 +1,37 @@
+Model: Logistic Regression
+
+Evaluation Metrics
+----------------------------------------
+accuracy: 0.758916
+balanced_accuracy: 0.778496
+precision: 0.913111
+recall: 0.637107
+f1: 0.750539
+specificity: 0.919885
+false_positive_rate: 0.080115
+false_negative_rate: 0.362893
+mcc: 0.563673
+roc_auc: 0.805284
+average_precision: 0.873242
+brier_score: 0.224279
+log_loss: 1.386344
+ece: 0.225684
+mce: 0.641473
+tn: 8933
+fp: 778
+fn: 4657
+tp: 8176
+
+Confusion Matrix
+[[8933  778]
+ [4657 8176]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal       0.66      0.92      0.77      9711
+      Attack       0.91      0.64      0.75     12833
+
+    accuracy                           0.76     22544
+   macro avg       0.79      0.78      0.76     22544
+weighted avg       0.80      0.76      0.76     22544

@@ -1,0 +1,100 @@
+{
+    "dataset": "unsw_nb15",
+    "individual_models": {
+        "rf": {
+            "threshold": 0.6,
+            "validation_mcc": 0.9070523974369169,
+            "validation_f1": 0.9697347759685087,
+            "validation_recall": 0.9687970086388448
+        },
+        "lr": {
+            "threshold": 0.54,
+            "validation_mcc": 0.8528048799722818,
+            "validation_f1": 0.9538679914833215,
+            "validation_recall": 0.9819916620105729
+        },
+        "xgb": {
+            "threshold": 0.38,
+            "validation_mcc": 0.903486311045138,
+            "validation_f1": 0.9689363976483164,
+            "validation_recall": 0.9739545278720936
+        }
+    },
+    "ensembles": {
+        "RF_LR": {
+            "weights": {
+                "rf": 1.0,
+                "lr": 0.0
+            },
+            "threshold": 0.6,
+            "validation_mcc": 0.9070523974369169,
+            "validation_f1": 0.9697347759685087,
+            "validation_recall": 0.9687970086388448
+        },
+        "RF_XGB": {
+            "weights": {
+                "rf": 0.6,
+                "xgb": 0.4
+            },
+            "threshold": 0.48,
+            "validation_mcc": 0.9084297675969888,
+            "validation_f1": 0.9705070898475094,
+            "validation_recall": 0.9751579490265182
+        },
+        "LR_XGB": {
+            "weights": {
+                "lr": 0.1,
+                "xgb": 0.9
+            },
+            "threshold": 0.42,
+            "validation_mcc": 0.9037980072462245,
+            "validation_f1": 0.9689993795597013,
+            "validation_recall": 0.9733098379679375
+        },
+        "RF_LR_XGB": {
+            "weights": {
+                "rf": 0.6,
+                "lr": 0.0,
+                "xgb": 0.4
+            },
+            "threshold": 0.48,
+            "validation_mcc": 0.9084297675969888,
+            "validation_f1": 0.9705070898475094,
+            "validation_recall": 0.9751579490265182
+        }
+    },
+    "equal_weight_rf_lr_xgb": {
+        "weights": {
+            "rf": 0.3333333333333333,
+            "lr": 0.3333333333333333,
+            "xgb": 0.3333333333333333
+        },
+        "threshold": 0.52,
+        "validation_mcc": 0.9054578171485409,
+        "validation_f1": 0.9695907682444705,
+        "validation_recall": 0.9750290110456871
+    },
+    "best_ensemble": "RF_XGB",
+    "validation_results": {
+        "RF_LR": {
+            "validation_mcc": 0.9070523974369169,
+            "validation_f1": 0.9697347759685087,
+            "validation_recall": 0.9687970086388448
+        },
+        "RF_XGB": {
+            "validation_mcc": 0.9084297675969888,
+            "validation_f1": 0.9705070898475094,
+            "validation_recall": 0.9751579490265182
+        },
+        "LR_XGB": {
+            "validation_mcc": 0.9037980072462245,
+            "validation_f1": 0.9689993795597013,
+            "validation_recall": 0.9733098379679375
+        },
+        "RF_LR_XGB": {
+            "validation_mcc": 0.9084297675969888,
+            "validation_f1": 0.9705070898475094,
+            "validation_recall": 0.9751579490265182
+        }
+    }
+}
