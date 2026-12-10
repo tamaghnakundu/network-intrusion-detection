@@ -1,45 +1,45 @@
-# Hybrid Network Intrusion Detection System
+# Calibrated and Explainable Ensembles for Network Intrusion Detection Under Dataset Shift
 
-A modular and explainable Hybrid Network Intrusion Detection System (IDS) that combines machine learning and rule-based detection for network attack classification using the NSL-KDD dataset.
+A modular, leakage-free, and explainable Network Intrusion Detection System (NIDS) evaluation framework that combines probability-calibrated machine learning classifiers through validation-tuned ensemble fusion across the **NSL-KDD** and **UNSW-NB15** benchmark datasets.
 
-The system combines Random Forest, Logistic Regression, and an adaptive Rule Engine through a weighted decision fusion strategy. SHAP is used to analyze the contribution of individual features to the Random Forest predictions.
+The system combines **Random Forest**, **Logistic Regression**, and **XGBoost** via stratified cross-validated sigmoid probability calibration and validation-selected ensemble weighting and thresholding. **SHAP (SHapley Additive exPlanations)** is used to analyze global feature attributions, beeswarm distributions, known-versus-unseen attack shifts, and explanation stability.
 
 ---
 
 ## Features
 
-- Modular Python project architecture
-- Random Forest classifier
-- Logistic Regression classifier
-- Adaptive rule-based detector
-- Weighted hybrid ensemble
-- Confidence score estimation
-- SHAP-based model explainability
-- Feature importance analysis
-- Confusion matrix visualization
-- Error analysis
-- Automated evaluation and reporting
+- Leakage-free `fit` / `validation` / `test` splitting and strict per-split preprocessing
+- Probability-calibrated Random Forest, Logistic Regression, and XGBoost classifiers
+- Pairwise ensembles (`RF+LR`, `LR+XGB`, `RF+XGB`), equal-weight ensemble, and validation-weighted ensemble (`RF+LR+XGB`)
+- Validation-tuned ensemble weight and decision threshold selection
+- Evaluation on NSL-KDD (`KDDTest+`) and UNSW-NB15 (with Backdoor, Shellcode, and Worms withheld from training)
+- 95% bootstrap confidence intervals (5,000 iterations), paired bootstrap differences, and Holm-corrected McNemar statistical significance tests ($\alpha = 0.05$)
+- 10-bin probability calibration reliability analysis
+- 30-repetition batch and single-flow inference latency and throughput benchmarking
+- SHAP global feature importance, beeswarm plots, known-vs.-unseen attribution comparison, and stability/convergence validation
+- Five-seed variability runs and UNSW-NB15 Time-to-Live (`TTL`) feature ablation (`run_ablations_and_seeds.py`)
+- Automated figure generation, error analysis, and structured JSON/CSV reporting
 
 ---
 
 ## Dataset
 
-This project uses the **NSL-KDD** benchmark dataset for network intrusion detection.
+This project uses the **NSL-KDD** and **UNSW-NB15** benchmark datasets for binary network intrusion detection.
 
-The dataset is **not included** in this repository.
+The raw datasets are **not included** in this repository.
 
-Download the following files and place them inside the `data/` directory:
-
-```text
-KDDTrain+.txt
-KDDTest+.txt
-```
-
-The repository already includes:
+Download the required benchmark files and place them inside the `data/` directory configured in `config.py`:
 
 ```text
-feature_names.txt
+data/nsl_kdd/KDDTrain+.txt
+data/nsl_kdd/KDDTest+.txt
+data/unsw_nb15/
 ```
+
+Dataset partitioning used in the pipeline:
+
+- **NSL-KDD:** `KDDTrain+.txt` (125,973 flows) is stratified into 100,778 fit and 25,195 validation flows across 41 features; `KDDTest+.txt` (22,544 flows) serves as the official test set containing novel attack types absent from training.
+- **UNSW-NB15:** Official splits configured with **Backdoor**, **Shellcode**, and **Worms** attack families withheld from the training partition to evaluate unseen-attack generalization.
 
 The system performs binary classification:
 
@@ -50,140 +50,102 @@ The system performs binary classification:
 
 # Methodology
 
-The IDS consists of four major components.
+The evaluation pipeline consists of four major components.
 
-## 1. Data Preprocessing
+## 1. Leakage-Free Data Preprocessing
 
 The preprocessing pipeline includes:
 
-- Loading the NSL-KDD dataset
-- Assigning feature names
-- Handling categorical features through label encoding
-- Handling missing values
-- Preparing training and testing features
-- Binary attack classification
-- Feature scaling for Logistic Regression
+- Stratifying the training data into disjoint `fit` and `validation` splits
+- Handling categorical features and missing values strictly within the `fit` split
+- Mapping multi-class labels to binary intrusion targets (`0` = Normal, `1` = Attack)
+- Fitting feature scalers (such as standardization for Logistic Regression) exclusively on the `fit` split and applying transformations without refitting to validation and official test sets
 
 ---
 
-## 2. Machine Learning Models
+## 2. Calibrated Machine Learning Models
 
 ### Random Forest
 
-A Random Forest classifier is used as the primary tree-based model.
-
-It also provides feature importance values that are used for model interpretation.
+A Random Forest classifier (`scikit-learn`) serves as a non-linear tree-ensemble base learner, calibrated via stratified cross-validation with sigmoid (Platt) scaling.
 
 ### Logistic Regression
 
-Logistic Regression provides a complementary linear classification model.
+Logistic Regression (`scikit-learn`) provides a complementary linear probability model trained on standardized features and calibrated via stratified cross-validation with sigmoid scaling.
 
-The input features are standardized before training.
+### XGBoost
 
----
-
-## 3. Rule-Based Detector
-
-A lightweight adaptive rule engine provides an additional heuristic signal for intrusion detection.
-
-The rule engine uses selected network traffic features and thresholds derived from the training data. The resulting rule prediction is incorporated into the final hybrid decision.
+XGBoost (`xgboost`) provides gradient-boosted decision trees as a third diverse base classifier, calibrated via stratified cross-validation with sigmoid scaling.
 
 ---
 
-## 4. Hybrid Ensemble
+## 3. Ensemble Fusion & Threshold Selection
 
-The predictions from the three components are combined using a weighted decision fusion strategy:
+The calibrated probability outputs from the base models are combined across pairwise combinations (`RF+LR`, `LR+XGB`, `RF+XGB`), an equal-weight baseline (`Equal-Weight RF+LR+XGB`), and a validation-weighted three-model ensemble (`RF+LR+XGB`).
 
-| Component | Weight |
-|-----------|-------:|
-| Random Forest | 0.60 |
-| Logistic Regression | 0.30 |
-| Rule Engine | 0.10 |
+- Ensemble weights and binary operating thresholds are selected solely on the held-out **validation** split.
+- Each official test set (`KDDTest+` and UNSW-NB15 test) is evaluated strictly once using the validation-selected parameters.
 
-The system also calculates a confidence score for each final prediction.
+---
 
-The hybrid decision threshold was reduced from the initial `0.50` operating point to `0.30` to improve attack detection recall and the overall precision-recall trade-off.
+## 4. Statistical, Calibration & Robustness Evaluation
+
+To evaluate reliability beyond single headline accuracy scores, the pipeline conducts:
+
+- **Uncertainty & Significance Testing:** 5,000-iteration bootstrap confidence intervals, paired bootstrap differences, and Holm-corrected McNemar tests ($\alpha = 0.05$).
+- **Calibration & Inference Efficiency:** 10-bin reliability diagrams alongside 30-repetition batch and single-flow latency and throughput benchmarks (preceded by a warm-up pass).
+- **Sensitivity & Seed Stability (`run_ablations_and_seeds.py`):** Five-seed variability runs across both datasets and UNSW-NB15 TTL feature ablation (`sttl`, `dttl`, `ct_state_ttl`).
 
 ---
 
 # Results
 
-The Hybrid IDS was evaluated on the **NSL-KDD test dataset containing 22,544 test samples**.
+The calibrated individual models and ensembles were evaluated on **NSL-KDD (`KDDTest+`, 22,544 test flows)** and **UNSW-NB15**.
 
-### Model Performance
+### Key Empirical Findings
 
-| Model | Accuracy | Precision | Recall | F1-score |
-|-------|---------:|----------:|-------:|---------:|
-| Random Forest | 77% | 97% | 62% | 75% |
-| Logistic Regression | 76% | 92% | 62% | 74% |
-| **Hybrid IDS** | **81%** | **93%** | **72%** | **81%** |
+- **Probability Fusion vs. Split Variability:** Across both datasets, probability fusion does not consistently outperform strong individual classifiers, and modest point improvements are outweighed by split-to-split variability.
+- **Threshold Transfer Failure Under Shift:** Decision thresholds selected on random validation partitions fail to transfer reliably—yielding high precision with missed attacks on NSL-KDD (`KDDTest+`), and high attack recall alongside elevated false alarms on UNSW-NB15.
+- **Unseen Attack Detection & TTL Ablation:** Novel test attacks on NSL-KDD remain harder to detect than seen families, whereas withheld UNSW-NB15 attack families (**Backdoor**, **Shellcode**, and **Worms**) remain well detected even after ablating TTL features.
+- **Inference Overhead:** Fusing three calibrated models requires approximately 1.6–7× the batch inference time of a single base classifier and roughly 30× the single-flow latency of Logistic Regression or XGBoost.
 
-The Hybrid IDS currently provides the strongest overall performance among the evaluated models, particularly in terms of attack recall and F1-score.
-
-### Hybrid IDS Performance
-
-| Metric | Hybrid IDS |
-|--------|-----------:|
-| Accuracy | **80.93%** |
-| Precision | **93.33%** |
-| Recall | **71.61%** |
-| F1-score | **81.04%** |
-
-The Hybrid IDS correctly classified **18,244** out of 22,544 test samples.
-
-The evaluation produced:
-
-- **4,300** incorrect predictions
-- **657** false positives
-- **3,643** false negatives
-
-Compared with the original `0.50` decision threshold, the updated threshold substantially reduced false negatives while maintaining relatively high attack precision.
-
-### Hybrid IDS Confusion Matrix
-
-![Hybrid IDS Confusion Matrix](results/figures/hybrid_ids_confusion_matrix.png)
+Tracked summary tables (`*_model_comparison.csv`, `*_bootstrap_confidence_intervals.csv`, `*_statistical_significance.csv`, `*_known_vs_unseen_performance.csv`, `*_reliability_bins.csv`, and `*_inference_latency.csv`) are saved in `results/`.
 
 ---
 
 ## Error Analysis
 
-Error analysis is used to examine the false-positive and false-negative behavior of the Hybrid IDS.
+Error analysis is used to examine false-positive, false-negative, and attack-category generalization behavior across known and unseen attack families.
 
-At the current operating point:
+Tracked summary reports in `results/` include:
 
-| Error Type | Count |
-|------------|------:|
-| False Positives | 657 |
-| False Negatives | 3,643 |
-| Total Errors | 4,300 |
-
-The reduction in false negatives indicates improved detection of attack traffic compared with the original hybrid configuration.
-
-Further analysis of model disagreements is used to identify cases where Random Forest, Logistic Regression, and the Rule Engine produce different predictions.
+- `*_error_summary.csv` & `*_error_analysis.csv` — Aggregate false-positive and false-negative breakdowns across models and ensembles
+- `*_known_vs_unseen_performance.csv` & `*_generalization_gap_summary.csv` — Detection performance separated across seen vs. unseen attack regimes
+- `*_attack_category_performance.csv` & `*_individual_attack_performance.csv` — Per-category and per-attack detection rates
 
 ---
 
-## Feature Importance
+## Calibration & Reliability
 
-Random Forest feature importance is used to identify the features that contribute most strongly to the model's predictions.
-
-![Random Forest Feature Importance](results/figures/feature_importance.png)
+10-bin reliability diagnostics (`*_reliability_bins.csv`) evaluate agreement between predicted attack probabilities and empirical attack frequencies before and after sigmoid probability calibration.
 
 ---
 
 # Explainability
 
-The project integrates **SHAP (SHapley Additive exPlanations)** to analyze the contribution of individual features to Random Forest predictions.
+The project integrates **SHAP (SHapley Additive exPlanations)** to quantify feature contributions across known and unseen attack traffic and verify attribution stability.
 
-### SHAP Feature Importance
+### SHAP Feature Attribution: Known vs. Unseen Attacks
 
-![SHAP Feature Importance](results/figures/shap_bar.png)
+![SHAP Known vs Unseen Attribution](figures/shap_known_vs_unseen.png)
 
-### SHAP Feature Impact
+### SHAP Feature Impact (Beeswarm Plots)
 
-![SHAP Beeswarm Plot](results/figures/shap_beeswarm.png)
+![NSL-KDD SHAP Beeswarm Plot](figures/nsl_kdd_shap_beeswarm.jpg)
 
-SHAP waterfall plots are also generated for individual predictions.
+![UNSW-NB15 SHAP Beeswarm Plot](figures/unsw_nb15_shap_beeswarm.jpg)
+
+Tracked validation logs (`*_shap_known_vs_unseen_comparison.csv`, `*_shap_stability_validation.csv`, and `*_shap_convergence_validation.csv`) verify ranking consistency across runs.
 
 ---
 
@@ -192,7 +154,7 @@ SHAP waterfall plots are also generated for individual predictions.
 Clone the repository:
 
 ```bash
-git clone https://github.com/tamaghnakundu/network-intrusion-detection.git
+git clone [https://github.com/tamaghnakundu/network-intrusion-detection.git](https://github.com/tamaghnakundu/network-intrusion-detection.git)
 cd network-intrusion-detection
 ```
 
@@ -202,53 +164,67 @@ Install the required dependencies:
 pip install -r requirements.txt
 ```
 
+### Reference Environment
+
+- **CPU:** 12th Gen Intel(R) Core(TM) i5-12450HX (12 CPU cores)
+- **RAM:** 28 GB (27.7 GB usable)
+- **OS:** Linux (`x86_64`)
+- **Python & Libraries:** Python `3.13.16`, `scikit-learn` `1.8.0`, `NumPy` `2.2.6`, `pandas` `2.3.1`, `XGBoost`, `SHAP`, `Matplotlib`
+
 ---
 
 # Usage
 
-After downloading the NSL-KDD dataset and placing the required files in the `data/` directory, run:
+After downloading the NSL-KDD and UNSW-NB15 datasets and placing the required files in the `data/` directory, run:
 
 ```bash
 python main.py
 ```
 
-The pipeline:
+The main pipeline:
 
-1. Loads the dataset
-2. Preprocesses the data
-3. Trains the Random Forest model
-4. Trains the Logistic Regression model
-5. Runs the rule-based detector
-6. Generates hybrid predictions
-7. Evaluates model performance
-8. Performs error analysis
-9. Generates feature importance visualizations
-10. Generates SHAP explanations
-11. Saves reports and generated outputs
+1. Loads the benchmark datasets and applies stratified `fit` / `validation` / `test` splitting
+2. Preprocesses features strictly on the `fit` split
+3. Trains Random Forest, Logistic Regression, and XGBoost classifiers
+4. Calibrates model probabilities via stratified cross-validated sigmoid scaling
+5. Selects ensemble weights and decision thresholds on the validation split
+6. Evaluates individual and ensemble models once on the official test sets
+7. Computes bootstrap confidence intervals and Holm-corrected McNemar tests
+8. Benchmarks batch and single-flow inference latency and throughput
+9. Performs known-vs.-unseen error analysis and reliability binning
+10. Computes SHAP attributions and stability/convergence checks
+11. Saves structured JSON/CSV reports to `results/`
 
-Automatically generated files are written to the `outputs/` directory.
+To run the five-seed variability experiments and UNSW-NB15 TTL feature ablation:
+
+```bash
+python run_ablations_and_seeds.py
+```
+
+To regenerate publication figures and the experimental pipeline diagram in `figures/`:
+
+```bash
+python generate_paper_figures.py
+python workflow_diagram.py
+```
 
 ---
 
 # Technologies Used
 
-- Python
-- Scikit-learn
-- SHAP
-- Pandas
-- NumPy
-- Matplotlib
-- Joblib
+- Python (`3.13.16`)
+- `scikit-learn` (`1.8.0`)
+- `XGBoost`
+- `SHAP`
+- `pandas` (`2.3.1`)
+- `NumPy` (`2.2.6`)
+- `Matplotlib`
 
 ---
 
 # Future Improvements
 
-- Evaluation on modern intrusion detection datasets
-- Further false-positive and false-negative analysis
-- Improved hybrid decision fusion
-- Systematic threshold and weight optimization
-- Deep learning-based intrusion detection
-- Real-time network traffic analysis
-- Extended explainability for the hybrid ensemble
-- Streaming intrusion detection
+- Evaluation on additional modern network intrusion detection datasets and live packet captures
+- Investigation of domain-adaptive threshold calibration methods under covariate and label shift
+- Extended multi-seed attribution stability analysis across alternative tree and neural tabular architectures
+- Real-time streaming inference evaluation using lightweight packet/flow feature extractors
