@@ -137,13 +137,15 @@ The project integrates **SHAP (SHapley Additive exPlanations)** to quantify feat
 
 ### SHAP Feature Attribution: Known vs. Unseen Attacks
 
-![SHAP Known vs Unseen Attribution](figures/shap_known_vs_unseen.png)
+![NSL-KDD SHAP Known vs Unseen Attribution](results\nsl_kdd\figures\plots\nsl_kdd_shap_known_vs_unseen.png)
+
+![NSL-KDD SHAP Known vs Unseen Attribution](results\unsw_nb15\figures\unsw_nb15_shap_known_vs_unseen.png)
 
 ### SHAP Feature Impact (Beeswarm Plots)
 
-![NSL-KDD SHAP Beeswarm Plot](figures/nsl_kdd_shap_beeswarm.jpg)
+![NSL-KDD SHAP Beeswarm Plot](results\nsl_kdd\figures\plots\nsl_kdd_shap_beeswarm.png)
 
-![UNSW-NB15 SHAP Beeswarm Plot](figures/unsw_nb15_shap_beeswarm.jpg)
+![UNSW-NB15 SHAP Beeswarm Plot](results\unsw_nb15\figures\unsw_nb15_shap_beeswarm.png)
 
 Tracked validation logs (`*_shap_known_vs_unseen_comparison.csv`, `*_shap_stability_validation.csv`, and `*_shap_convergence_validation.csv`) verify ranking consistency across runs.
 
@@ -199,13 +201,6 @@ To run the five-seed variability experiments and UNSW-NB15 TTL feature ablation:
 
 ```bash
 python run_ablations_and_seeds.py
-```
-
-To regenerate publication figures and the experimental pipeline diagram in `figures/`:
-
-```bash
-python generate_paper_figures.py
-python workflow_diagram.py
 ```
 
 ---
