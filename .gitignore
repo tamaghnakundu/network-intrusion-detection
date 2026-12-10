@@ -16,6 +16,7 @@ saved_models/
 .DS_Store
 
 # Dataset
+data/
 data/KDDTrain+.txt
 data/KDDTest+.txt
 
