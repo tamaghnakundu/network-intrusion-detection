@@ -156,7 +156,7 @@ Tracked validation logs (`*_shap_known_vs_unseen_comparison.csv`, `*_shap_stabil
 Clone the repository:
 
 ```bash
-git clone [https://github.com/tamaghnakundu/network-intrusion-detection.git](https://github.com/tamaghnakundu/network-intrusion-detection.git)
+git clone https://github.com/tamaghnakundu/network-intrusion-detection.git
 cd network-intrusion-detection
 ```
 
